@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070d">
+<title>J.A.R.V.I.S. 2.0 — Stark Industries</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--cyan:#54eaff;--blue:#138dbb;--muted:#6d9dab;--bg:#02070d;--line:rgba(72,218,255,.24);--glass:rgba(5,24,36,.72)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#d9faff;font-family:Rajdhani,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% 43%,#092334 0%,#04121e 36%,#02070d 75%);letter-spacing:.06em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(rgba(63,210,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(63,210,255,.12) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000,transparent 78%)}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);position:relative}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0}
+.brand{font:600 16px Orbitron,sans-serif;letter-spacing:.16em;color:var(--cyan);text-shadow:0 0 16px #22cfff}
+.sub{font-size:10px;color:#729eae;letter-spacing:.22em;margin-top:4px}
+.status{font:11px Orbitron;color:#8effd0;border:1px solid rgba(95,255,190,.35);padding:7px 10px;border-radius:3px;box-shadow:0 0 15px #00a87922}
+main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.stage{height:min(57vh,510px);min-height:300px;position:relative;display:grid;place-items:center;flex-shrink:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.readout{position:absolute;bottom:7px;left:0;right:0;text-align:center;pointer-events:none}
+.readout .state{font:12px Orbitron;color:var(--cyan);letter-spacing:.25em;text-shadow:0 0 12px #00cfff}
+.readout .hint{font-size:11px;color:#6793a4;margin-top:6px;letter-spacing:.17em}
+.side{position:absolute;top:50%;transform:translateY(-50%);font:10px Orbitron;color:#5e9db0;line-height:2.1;letter-spacing:.1em;pointer-events:none}
+.side.left{left:0}.side.right{right:0;text-align:right}
+.side b{color:#b4f7ff;font-weight:500}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,rgba(5,26,39,.8),rgba(2,12,22,.55));box-shadow:inset 0 0 24px #00b8e51a,0 0 25px #00b8e50b;border-radius:5px;padding:12px 14px;min-height:74px}
+.panel-head{font:10px Orbitron;color:#65b8cc;letter-spacing:.18em;display:flex;justify-content:space-between;margin-bottom:8px}
+#reply{font-size:16px;line-height:1.35;color:#d9faff;min-height:25px;max-height:70px;overflow:auto;letter-spacing:.025em}
+#chatlog{flex:1;min-height:50px;overflow:auto;padding:8px 2px 10px;display:flex;flex-direction:column;gap:7px}
+.msg{max-width:88%;padding:8px 11px;border-left:2px solid var(--blue);background:#061a27aa;font-size:14px;line-height:1.3}
+.msg.user{align-self:flex-end;border-left:0;border-right:2px solid var(--cyan);text-align:right;background:#092433aa}
+.controls{display:flex;gap:8px;align-items:center;padding:10px 0 8px;flex-shrink:0}
+input{min-width:0;flex:1;background:#04131e;border:1px solid var(--line);border-radius:4px;padding:13px 12px;color:#e5fbff;font:15px Rajdhani;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 12px #00cfff22}
+button{border:1px solid rgba(75,222,255,.48);background:linear-gradient(180deg,#0b3042,#061824);color:var(--cyan);border-radius:4px;min-width:44px;height:44px;font:12px Orbitron;cursor:pointer;box-shadow:inset 0 0 12px #00cfff15}
+button:active{transform:scale(.97);background:#10435a}
+button.primary{background:linear-gradient(180deg,#0c617b,#073047);color:#e4fdff}
+footer{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 9px;color:#527f8d;font:9px Orbitron;letter-spacing:.14em;flex-shrink:0}
+.icon{font-size:17px}
+#settings{position:fixed;inset:0;background:#000b14;z-index:5;display:none;align-items:flex-end;justify-content:center;padding:14px}
+#settings.open{display:flex}
+.sheet{width:min(100%,600px);border:1px solid var(--line);background:#061724;padding:18px;border-radius:8px;box-shadow:0 0 50px #00bde522}
+.sheet h2{font:14px Orbitron;color:var(--cyan);letter-spacing:.15em;margin:0 0 15px}
+.sheet label{display:block;color:#83b8c6;font-size:13px;margin:12px 0 5px}
+.sheet input{width:100%;flex:auto}
+select{width:100%;background:#04131e;border:1px solid var(--line);border-radius:4px;padding:13px 12px;color:#e5fbff;font:15px Rajdhani;outline:none}
+.sheet input[type=range]{padding:0}
+.sheet p{font-size:12px;color:#7096a2;line-height:1.45}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}.sheet-actions button{flex:1}
+.pulse{animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.5;text-shadow:0 0 20px var(--cyan)}}
+@media(min-width:600px){#app{padding-left:28px;padding-right:28px}.stage{height:55vh}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div><div class="brand">J.A.R.V.I.S.</div><div class="sub">STARK INDUSTRIES · NEURAL INTERFACE</div></div>
+ <div class="status" id="status">● SYSTEM ONLINE</div>
+</header>
+<main>
+ <section class="stage">
+  <canvas id="core"></canvas>
+  <div class="side left">CORE TEMP<br><b>32.8°C</b><br>PARTICLES<br><b id="particleCount">1800</b></div>
+  <div class="side right">POWER<br><b>98.7%</b><br>LINK<br><b>STABLE</b></div>
+  <div class="readout"><div class="state" id="state">SYSTEM BEREIT</div><div class="hint" id="hint">WARTET AUF SPRACHBEFEHL</div></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><span>J.A.R.V.I.S. · LIVE RESPONSE</span><span id="clock">--:--:--</span></div>
+  <div id="reply">Guten Abend. Alle Systeme sind online. Wie kann ich Ihnen helfen?</div>
+ </section>
+ <div id="chatlog" aria-live="polite"></div>
+ <div class="controls">
+  <input id="command" placeholder="Befehl an J.A.R.V.I.S. ..." autocomplete="off">
+  <button id="mic" aria-label="Spracheingabe" title="Spracheingabe"><span class="icon">◉</span></button>
+  <button class="primary" id="send" aria-label="Senden">➤</button>
+  <button id="gear" aria-label="Einstellungen">⚙</button>
+ </div>
+</main>
+<footer><span>MARK VII · PERSONAL AI</span><span id="voiceState">VOICE STANDBY</span><span>V 2.0.1</span></footer>
+</div>
+<div id="settings">
+ <div class="sheet">
+  <h2>NEURAL CORE · KONFIGURATION</h2>
+  <label for="endpoint">Eigener KI-Backend-Endpunkt (optional)</label>
+  <input id="endpoint" placeholder="https://dein-server.de/chat" inputmode="url">
+  <p>Für echte KI-Unterhaltungen kannst du hier die URL deines eigenen Backends eintragen. Erwartet wird POST mit JSON <code>{ "message": "...", "history": [...] }</code> und eine Antwort mit <code>{ "reply": "..." }</code>. API-Schlüssel gehören ausschließlich auf deinen Server – nicht in diese Handy-Webseite.</p>
+  <label><input type="checkbox" id="speak" checked style="width:auto;min-width:auto;vertical-align:middle"> Antworten laut vorlesen</label>
+  <label for="voice">Stimme</label>
+  <select id="voice"></select>
+  <label for="pitch">Tonhöhe (tief ↔ hoch)</label>
+  <input type="range" id="pitch" min="0.5" max="1.5" step="0.02" value="0.88">
+  <div class="sheet-actions"><button id="close">SCHLIESSEN</button><button class="primary" id="save">SPEICHERN</button></div>
+ </div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('core'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let w=0,h=0,dpr=1,particles=[],rotation=0,mode='idle',listening=false,history=[];
+const N=1800,TAU=Math.PI*2;
+$('particleCount').textContent=N;
+function resize(){const r=canvas.getBoundingClientRect();w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);particles=[];
+ for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rad=Math.sqrt(1-y*y),a=Math.PI*(3-Math.sqrt(5))*i;particles.push({x:Math.cos(a)*rad,y,z:Math.sin(a)*rad,seed:Math.random()*TAU,size:.45+Math.random()*1.25})}}
+window.addEventListener('resize',resize);resize();
+function draw(t){ctx.clearRect(0,0,w,h);const cx=w/2,cy=h*.47,R=Math.min(w*.31,h*.39);rotation+=.0028*(mode==='think'?1.8:1);
+ const glow=ctx.createRadialGradient(cx,cy,2,cx,cy,R*1.35);glow.addColorStop(0,'rgba(0,130,190,.13)');glow.addColorStop(.65,'rgba(0,90,140,.07)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,R*1.4,0,TAU);ctx.fill();
+ // holographic orbital rings
+ for(let j=0;j<4;j++){ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation*(j%2?-.7:.55)+j*.8);ctx.scale(1,j%2?.28:.16);ctx.beginPath();ctx.ellipse(0,0,R*(1.12+j*.12),R*(1.12+j*.12),0,0,TAU);ctx.strokeStyle=`rgba(65,218,255,${.22-j*.035})`;ctx.lineWidth=j===0?1.2:.65;ctx.setLineDash(j%2?[3,8]:[18,12]);ctx.stroke();ctx.restore()}
+ // sphere particles, depth sorted
+ const projected=[];
+ for(const p of particles){const x=p.x*Math.cos(rotation)-p.z*Math.sin(rotation),z=p.x*Math.sin(rotation)+p.z*Math.cos(rotation);
+ const perspective=2.8/(2.8-z*.55),px=cx+x*R*perspective,py=cy+p.y*R*perspective;
+ projected.push({px,py,z,s:p.size*perspective,alpha:.22+(z+1)*.34,seed:p.seed})}
+ projected.sort((a,b)=>a.z-b.z);
+ for(const p of projected){const shimmer=.72+.28*Math.sin(t*.0018+p.seed);ctx.beginPath();ctx.arc(p.px,p.py,p.s*(mode==='listen'?1.35:1),0,TAU);ctx.fillStyle=`rgba(${mode==='think'?255:95},${mode==='think'?185:231},255,${p.alpha*shimmer})`;ctx.fill()}
+ // luminous equator
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(-.16+rotation*.22);ctx.scale(1,.22);ctx.beginPath();ctx.ellipse(0,0,R*1.08,R*1.08,0,0,TAU);ctx.strokeStyle='rgba(76,225,255,.7)';ctx.lineWidth=1.2;ctx.shadowBlur=15;ctx.shadowColor='#16cfff';ctx.stroke();ctx.restore();
+ // rotating arc indicators
+ for(let k=0;k<8;k++){const a=t*.00045+k*TAU/8;const rr=R*1.28;ctx.beginPath();ctx.arc(cx,cy,rr,a,a+.18);ctx.strokeStyle='rgba(91,225,255,.7)';ctx.lineWidth=2;ctx.stroke()}
+ if(mode==='listen'){const rr=R*(1.25+(.5+.5*Math.sin(t*.006))*.24);ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.strokeStyle='rgba(102,255,190,.6)';ctx.lineWidth=2;ctx.stroke()}
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+function setMode(m){mode=m;const labels={idle:['SYSTEM BEREIT','WARTET AUF SPRACHBEFEHL'],think:['ANALYSIERE','NEURAL CORE AKTIV'],listen:['SPRACHERKENNUNG','ICH HÖRE ZU'],speak:['SPRACHAUSGABE','ANTWORT WIRD ÜBERTRAGEN']};$('state').textContent=labels[m][0];$('hint').textContent=labels[m][1];$('state').classList.toggle('pulse',m==='think'||m==='listen');$('status').textContent=m==='listen'?'● LISTENING':m==='think'?'● PROCESSING':'● SYSTEM ONLINE';$('voiceState').textContent=m==='listen'?'MIC ACTIVE':m==='speak'?'VOICE OUTPUT':'VOICE STANDBY'}
+function loadVoices(){if(!('speechSynthesis'in window))return;const sel=$('voice'),cur=localStorage.getItem('jarvisVoice')||sel.value;const vs=speechSynthesis.getVoices().slice().sort((a,b)=>(b.lang.startsWith('de')-a.lang.startsWith('de'))||a.name.localeCompare(b.name));sel.innerHTML='';vs.forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';sel.append(o)});if(vs.some(v=>v.voiceURI===cur))sel.value=cur}
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+$('pitch').value=localStorage.getItem('jarvisPitch')||.88;
+$('voice').onchange=$('pitch').onchange=()=>say('Stimme geändert. So klinge ich jetzt.');
+function say(text){$('reply').textContent=text;if(!$('speak').checked||!('speechSynthesis'in window))return; speechSynthesis.cancel();setMode('speak');const u=new SpeechSynthesisUtterance(text);const v=speechSynthesis.getVoices().find(x=>x.voiceURI===$('voice').value);if(v){u.voice=v;u.lang=v.lang}else u.lang='de-DE';u.rate=.96;u.pitch=+$('pitch').value;u.onend=()=>setMode('idle');speechSynthesis.speak(u)}
+function addMsg(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=(who==='user'?'SIE: ':'J.A.R.V.I.S.: ')+text;$('chatlog').append(el);$('chatlog').scrollTop=$('chatlog').scrollHeight}
+async function process(text){text=text.trim();if(!text)return;$('command').value='';addMsg(text,'user');history.push({role:'user',content:text});setMode('think');$('reply').textContent='Einen Moment bitte. Ich analysiere Ihre Anfrage.';
+ const low=text.toLowerCase();let answer='';
+ try{
+  const endpoint=localStorage.getItem('jarvisEndpoint')||'';
+  if(endpoint){const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-12)})});if(!res.ok)throw new Error('Backend antwortet mit '+res.status);const data=await res.json();answer=data.reply||data.message||'Ich habe eine Antwort erhalten, konnte sie aber nicht lesen.'}
+  else if(/uhrzeit|wie spät|wieviel uhr/.test(low))answer='Es ist '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'.';
+  else if(/hallo|guten tag|guten abend|hey|servus/.test(low))answer='Guten Tag. Schön, von Ihnen zu hören. Alle Systeme sind einsatzbereit.';
+  else if(/wer bist du|dein name/.test(low))answer='Ich bin J.A.R.V.I.S., Ihr persönlicher Assistenz-Prototyp. Mein Interface ist online. Für echte KI-Dialoge verbinden Sie mich bitte mit einem sicheren KI-Backend.';
+  else if(/systemstatus|system status|statusbericht/.test(low))answer='Systemstatus: Neural Interface online. Partikelkern stabil. Sprachmodul '+('speechSynthesis'in window?'verfügbar':'nicht verfügbar')+'. KI-Backend '+(endpoint?'verbunden':'noch nicht konfiguriert')+'.';
+  else if(/danke/.test(low))answer='Sehr gerne. Dafür bin ich da.';
+  else answer='Ich habe Ihren Befehl verstanden. Für intelligente, freie Gespräche benötige ich noch eine Verbindung zu einem KI-Backend. Öffnen Sie die Einstellungen, um Ihren sicheren Server-Endpunkt einzutragen.';
+ }catch(e){answer='Die Verbindung zum KI-Backend ist fehlgeschlagen. Bitte prüfen Sie den Server-Endpunkt und Ihre Internetverbindung.'}
+ history.push({role:'assistant',content:answer});addMsg(answer,'ai');say(answer);if(mode!=='speak')setMode('idle')}
+$('send').onclick=()=>process($('command').value);$('command').addEventListener('keydown',e=>{if(e.key==='Enter')process($('command').value)});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='de-DE';recognition.interimResults=false;recognition.onstart=()=>{listening=true;setMode('listen')};recognition.onresult=e=>{const t=e.results[0][0].transcript;$('command').value=t;process(t)};recognition.onerror=()=>{setMode('idle');$('hint').textContent='SPRACHEINGABE NICHT VERFÜGBAR'};recognition.onend=()=>{listening=false;if(mode==='listen')setMode('idle')}}
+const NativeSR=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?Capacitor.Plugins.SpeechRecognition:null;
+async function nativeListen(){if(listening){try{await NativeSR.stop()}catch(e){}return}try{const p=await NativeSR.requestPermissions();if(p.speechRecognition!=='granted'){say('Bitte erlauben Sie den Mikrofonzugriff in den App-Einstellungen.');return}listening=true;setMode('listen');const r=await NativeSR.start({language:'de-DE',maxResults:1,partialResults:false,popup:false});const t=r&&r.matches&&r.matches[0];if(t){$('command').value=t;process(t)}}catch(e){$('hint').textContent='SPRACHEINGABE NICHT VERFÜGBAR'}finally{listening=false;if(mode==='listen')setMode('idle')}}
+$('mic').onclick=()=>{if(NativeSR){nativeListen();return}if(!recognition){say('Die Spracheingabe wird von diesem Browser nicht unterstützt. Bitte verwenden Sie einen aktuellen Chrome-Browser.');return}if(listening)recognition.stop();else{try{recognition.start()}catch(e){}}};
+$('gear').onclick=()=>$('settings').classList.add('open');$('close').onclick=()=>$('settings').classList.remove('open');$('save').onclick=()=>{localStorage.setItem('jarvisEndpoint',$('endpoint').value.trim());localStorage.setItem('jarvisVoice',$('voice').value);localStorage.setItem('jarvisPitch',$('pitch').value);$('settings').classList.remove('open');say('Konfiguration gespeichert. Neural Core bereit.')};
+$('endpoint').value=localStorage.getItem('jarvisEndpoint')||'';
+function clock(){$('clock').textContent=new Date().toLocaleTimeString('de-DE',{hour12:false})}clock();setInterval(clock,1000);
+})();
+</script>
+</body>
+</html>
